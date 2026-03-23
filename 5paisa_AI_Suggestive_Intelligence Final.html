@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5paisa — AI Suggestive Intelligence Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --pink:#E31C63;--pink-light:#FFF0F5;--pink-mid:#FFD6E7;
+    --dark:#0F0F1A;--card:#FFFFFF;--bg:#F5F5F8;
+    --text:#1A1A2E;--muted:#6B6B8A;--border:#E8E8F0;
+    --green:#1DB954;--green-light:#E8FFF1;--green-text:#0A6B30;
+    --red:#E24B4A;--red-light:#FEF0F0;--red-text:#8B1C1C;
+    --amber:#BA7517;--amber-light:#FAEEDA;
+    --blue:#185FA5;--blue-light:#E6F1FB;
+    --font:'DM Sans',sans-serif;
+  }
+  body{font-family:var(--font);background:#ECECF2;color:var(--text);font-size:14px;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 16px}
+
+  .page-header{text-align:center;margin-bottom:28px}
+  .page-header h1{font-size:22px;font-weight:700;color:var(--text);margin-bottom:6px}
+  .page-header p{font-size:13px;color:var(--muted)}
+  .brand{color:var(--pink);font-weight:700}
+
+  .shell{max-width:420px;width:100%;background:var(--bg);border-radius:24px;padding:20px 14px;box-shadow:0 8px 40px rgba(0,0,0,0.10)}
+
+  .nav{display:flex;gap:6px;margin-bottom:20px;background:var(--card);border-radius:12px;padding:4px;border:1px solid var(--border)}
+  .nav-btn{flex:1;padding:8px 4px;border:none;background:transparent;border-radius:9px;font-family:var(--font);font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s}
+  .nav-btn.active{background:var(--pink);color:#fff}
+  .screen{display:none;animation:fadeIn .25s ease}
+  .screen.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── SCREEN 1: TRADE ── */
+  .stock-header{background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid var(--border)}
+  .stock-name{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+  .stock-price{font-size:28px;font-weight:600;color:var(--text);margin:2px 0;font-family:'DM Mono',monospace}
+  .price-change{font-size:13px;font-weight:500;color:var(--green-text);background:var(--green-light);padding:3px 8px;border-radius:20px;display:inline-block}
+  .toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .btn-buy{background:var(--green);color:#fff;border:none;border-radius:10px;padding:11px;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer}
+  .btn-sell{background:transparent;color:var(--red);border:2px solid var(--red);border-radius:10px;padding:11px;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer}
+  .qty-row{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .qty-label{font-size:13px;color:var(--muted);font-weight:500}
+  .qty-ctrl{display:flex;align-items:center;gap:10px}
+  .qty-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:500}
+  .qty-val{font-size:16px;font-weight:600;min-width:24px;text-align:center}
+
+  .ai-card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px;border:1.5px solid var(--pink-mid);position:relative;overflow:hidden}
+  .ai-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pink),#FF6BA8)}
+  .ai-badge{display:inline-flex;align-items:center;gap:5px;background:var(--pink-light);color:var(--pink);font-size:11px;font-weight:600;padding:4px 9px;border-radius:20px;margin-bottom:12px;letter-spacing:.3px}
+  .ai-dot{width:6px;height:6px;border-radius:50%;background:var(--pink);animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .ai-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:14px}
+
+  .outcome-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+  .outcome-item{text-align:center;padding:10px 6px;border-radius:10px}
+  .outcome-item.best{background:var(--green-light)}
+  .outcome-item.worst{background:var(--red-light)}
+  .outcome-item.likely{background:var(--blue-light)}
+  .outcome-label{font-size:10px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;margin-bottom:4px}
+  .outcome-item.best .outcome-label{color:var(--green-text)}
+  .outcome-item.worst .outcome-label{color:var(--red-text)}
+  .outcome-item.likely .outcome-label{color:var(--blue)}
+  .outcome-val{font-size:15px;font-weight:700;font-family:'DM Mono',monospace}
+  .outcome-item.best .outcome-val{color:var(--green-text)}
+  .outcome-item.worst .outcome-val{color:var(--red-text)}
+  .outcome-item.likely .outcome-val{color:var(--blue)}
+
+  .range-bar{height:8px;border-radius:4px;background:#EEE;margin-bottom:16px;position:relative;overflow:hidden}
+  .range-fill-red{position:absolute;left:0;top:0;height:100%;width:40%;background:var(--red-light)}
+  .range-fill-blue{position:absolute;left:40%;top:0;height:100%;width:30%;background:var(--blue-light)}
+  .range-fill-green{position:absolute;left:70%;top:0;height:100%;width:30%;background:var(--green-light)}
+  .range-marker{position:absolute;left:40%;top:-2px;width:3px;height:12px;background:var(--blue);border-radius:2px}
+  .range-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:-10px;margin-bottom:14px;font-family:'DM Mono',monospace}
+
+  .risk-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px}
+  .risk-item{padding:8px;background:var(--bg);border-radius:9px;text-align:center}
+  .risk-label{font-size:10px;color:var(--muted);margin-bottom:3px;font-weight:500}
+  .risk-val{font-size:12px;font-weight:600}
+  .risk-val.high{color:var(--red)}
+  .risk-val.pos{color:var(--green-text)}
+  .risk-val.neutral{color:var(--amber)}
+
+  .pros-cons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .pro-col,.con-col{padding:10px;border-radius:10px}
+  .pro-col{background:var(--green-light)}
+  .con-col{background:var(--red-light)}
+  .pc-title{font-size:11px;font-weight:700;margin-bottom:7px;letter-spacing:.3px}
+  .pro-col .pc-title{color:var(--green-text)}
+  .con-col .pc-title{color:var(--red-text)}
+  .pc-item{font-size:11px;color:var(--text);margin-bottom:4px;padding-left:10px;position:relative;line-height:1.4}
+  .pc-item::before{content:'';position:absolute;left:0;top:6px;width:5px;height:5px;border-radius:50%}
+  .pro-col .pc-item::before{background:var(--green)}
+  .con-col .pc-item::before{background:var(--red)}
+
+  .context-note{font-size:11px;color:var(--muted);font-style:italic;background:var(--bg);padding:8px 10px;border-radius:8px;margin-bottom:2px;line-height:1.5;border-left:2px solid var(--amber)}
+  .disclaimer{font-size:10px;color:var(--muted);text-align:center;margin-top:10px;font-style:italic}
+  .btn-place{width:100%;padding:14px;background:var(--pink);color:#fff;border:none;border-radius:12px;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;margin-top:10px;transition:opacity .15s}
+  .btn-place:hover{opacity:.9}
+
+  /* ── SCREEN 2: PORTFOLIO ── */
+  .port-header{background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid var(--border)}
+  .port-title{font-size:18px;font-weight:700;margin-bottom:12px}
+  .port-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .meta-item{text-align:center;padding:10px 6px;background:var(--bg);border-radius:10px}
+  .meta-label{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.4px;text-transform:uppercase;margin-bottom:4px}
+  .meta-val{font-size:15px;font-weight:700;font-family:'DM Mono',monospace}
+  .meta-val.green{color:var(--green-text)}
+  .meta-val.orange{color:var(--amber)}
+
+  .insights-card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px;border:1.5px solid var(--pink-mid);position:relative;overflow:hidden}
+  .insights-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pink),#FF6BA8)}
+  .insights-title{font-size:15px;font-weight:700;margin-bottom:4px}
+  .insights-sub{font-size:11px;color:var(--muted);margin-bottom:14px}
+
+  .risk-bar-wrap{margin-bottom:6px}
+  .risk-bar-track{height:10px;border-radius:5px;overflow:hidden;display:flex;margin-bottom:4px}
+  .rb-low{background:#1DB954;flex:0 0 20%}
+  .rb-med{background:#F59E0B;flex:0 0 50%}
+  .rb-high{background:var(--red);flex:0 0 30%}
+  .risk-bar-labels{display:flex;font-size:10px;font-weight:600;margin-bottom:14px}
+  .rbl-low{flex:0 0 20%;color:var(--green-text)}
+  .rbl-med{flex:0 0 50%;color:var(--amber);text-align:center}
+  .rbl-high{flex:0 0 30%;color:var(--red-text);text-align:right}
+
+  .insight-chip{display:flex;align-items:flex-start;gap:10px;padding:11px;border-radius:10px;margin-bottom:8px}
+  .chip-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+  .chip-title{font-size:13px;font-weight:600;margin-bottom:2px}
+  .chip-text{font-size:11px;color:var(--muted);line-height:1.4}
+  .chip-red{background:var(--red-light)}.chip-red .chip-icon{background:#F7C1C1}
+  .chip-blue{background:var(--blue-light)}.chip-blue .chip-icon{background:#B5D4F4}
+  .chip-amber{background:var(--amber-light)}.chip-amber .chip-icon{background:#FAC775}
+  .chip-red .chip-title{color:var(--red-text)}
+  .chip-blue .chip-title{color:var(--blue)}
+  .chip-amber .chip-title{color:var(--amber)}
+
+  .nudges{padding:10px 12px;background:var(--bg);border-radius:10px;margin-bottom:4px}
+  .nudge{font-size:11px;color:var(--muted);font-style:italic;padding:3px 0;padding-left:12px;position:relative}
+  .nudge::before{content:'→';position:absolute;left:0;color:var(--pink);font-style:normal;font-weight:600}
+
+  .holdings-card{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--border)}
+  .holdings-title{font-size:15px;font-weight:700;margin-bottom:12px}
+  .holding-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bg)}
+  .holding-row:last-child{border-bottom:none}
+  .h-name{font-size:13px;font-weight:600;margin-bottom:2px}
+  .h-price{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace}
+  .h-right{text-align:right}
+  .h-change{font-size:13px;font-weight:600;font-family:'DM Mono',monospace}
+  .h-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:12px;margin-top:3px;display:inline-block;letter-spacing:.2px}
+  .tag-high{background:var(--red-light);color:var(--red-text)}
+  .tag-stable{background:var(--green-light);color:var(--green-text)}
+  .tag-watch{background:var(--amber-light);color:var(--amber)}
+
+  /* ── SCREEN 3: POST-TRADE ── */
+  .trade-summary{background:var(--dark);border-radius:14px;padding:16px;margin-bottom:10px;position:relative;overflow:hidden}
+  .trade-summary::after{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;background:rgba(226,75,74,.15)}
+  .ts-context{font-size:11px;color:#888;font-weight:500;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+  .ts-title{font-size:16px;font-weight:600;color:#FFF;margin-bottom:4px}
+  .ts-pnl{font-size:26px;font-weight:700;color:var(--red);font-family:'DM Mono',monospace;margin-bottom:4px}
+  .ts-time{font-size:11px;color:#888}
+  .ts-calm{font-size:12px;color:#AAA;margin-top:10px;padding:8px 10px;background:rgba(255,255,255,.06);border-radius:8px;font-style:italic;border-left:2px solid var(--amber)}
+
+  .impact-card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid var(--border)}
+  .impact-title{font-size:15px;font-weight:700;margin-bottom:14px}
+  .driver{display:flex;align-items:center;gap:10px;padding:9px;border-radius:9px;margin-bottom:7px}
+  .driver-icon{width:30px;height:30px;border-radius:8px;background:var(--red-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px}
+  .driver-text{font-size:13px;font-weight:500;color:var(--text)}
+  .driver-sub{font-size:11px;color:var(--muted);margin-top:1px}
+  .behavior-note{font-size:11px;color:var(--muted);font-style:italic;background:var(--bg);padding:9px 11px;border-radius:9px;margin-top:10px;line-height:1.5}
+
+  .learning-card{background:var(--amber-light);border-radius:12px;padding:14px;margin-bottom:10px;border-left:3px solid var(--amber)}
+  .lc-label{font-size:10px;font-weight:700;color:var(--amber);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+  .lc-text{font-size:13px;color:var(--text);line-height:1.6;font-style:italic}
+
+  .timeline-card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid var(--border)}
+  .tl-title{font-size:13px;font-weight:600;margin-bottom:12px}
+  .tl-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px}
+
+  .reflect-card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid var(--border)}
+  .reflect-title{font-size:15px;font-weight:700;margin-bottom:12px}
+  .check-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:9px;margin-bottom:6px;cursor:pointer;border:1px solid var(--border);transition:border-color .2s}
+  .check-item:hover{border-color:var(--pink)}
+  .check-item.selected{border-color:var(--pink);background:var(--pink-light)}
+  .check-box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+  .check-item.selected .check-box{background:var(--pink);border-color:var(--pink)}
+  .check-mark{width:10px;height:10px;fill:none;stroke:#fff;stroke-width:2;display:none}
+  .check-item.selected .check-mark{display:block}
+  .check-label{font-size:13px;font-weight:500}
+  .cta-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+  .btn-primary-sm{padding:12px;background:var(--pink);color:#fff;border:none;border-radius:11px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer}
+  .btn-secondary-sm{padding:12px;background:transparent;color:var(--text);border:1.5px solid var(--border);border-radius:11px;font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer}
+
+  .footer{margin-top:24px;text-align:center;font-size:11px;color:#999}
+  .footer span{color:var(--pink);font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1><span class="brand">5paisa</span> — AI Suggestive Intelligence</h1>
+  <p>AI Product Concept · Interactive Prototype · Aayush Chhalotre</p>
+</div>
+
+<div class="shell">
+  <div class="nav">
+    <button class="nav-btn active" onclick="show('trade',this)">Trade Card</button>
+    <button class="nav-btn" onclick="show('portfolio',this)">Portfolio AI</button>
+    <button class="nav-btn" onclick="show('posttrade',this)">Post-Trade</button>
+  </div>
+
+  <!-- SCREEN 1: TRADE DECISION CARD -->
+  <div class="screen active" id="s-trade">
+    <div class="stock-header">
+      <div class="stock-name">TATA MOTORS · NSE</div>
+      <div class="stock-price">₹4,345.00</div>
+      <span class="price-change">+₹100.00 (+0.23%)</span>
+      <div class="toggle-row">
+        <button class="btn-buy">BUY</button>
+        <button class="btn-sell">SELL</button>
+      </div>
+    </div>
+
+    <div class="qty-row">
+      <span class="qty-label">Quantity</span>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <span class="qty-val" id="qty">1</span>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+    </div>
+
+    <div class="ai-card">
+      <div class="ai-badge"><span class="ai-dot"></span>AI INSIGHT</div>
+      <div class="ai-title">What could happen with this trade?</div>
+
+      <div class="outcome-grid">
+        <div class="outcome-item best">
+          <div class="outcome-label">Best case</div>
+          <div class="outcome-val" id="best">+₹1,200</div>
+        </div>
+        <div class="outcome-item worst">
+          <div class="outcome-label">Worst case</div>
+          <div class="outcome-val" id="worst">−₹800</div>
+        </div>
+        <div class="outcome-item likely">
+          <div class="outcome-label">Likely range</div>
+          <div class="outcome-val" style="font-size:12px" id="likely">−₹200 to +₹400</div>
+        </div>
+      </div>
+
+      <div class="range-bar">
+        <div class="range-fill-red"></div>
+        <div class="range-fill-blue"></div>
+        <div class="range-fill-green"></div>
+        <div class="range-marker"></div>
+      </div>
+      <div class="range-labels">
+        <span>−₹800</span><span>Likely</span><span>+₹1,200</span>
+      </div>
+
+      <div class="risk-row">
+        <div class="risk-item">
+          <div class="risk-label">Volatility</div>
+          <div class="risk-val high">High ↑</div>
+        </div>
+        <div class="risk-item">
+          <div class="risk-label">Price today</div>
+          <div class="risk-val pos">+2.3%</div>
+        </div>
+        <div class="risk-item">
+          <div class="risk-label">Sector</div>
+          <div class="risk-val neutral">Neutral</div>
+        </div>
+      </div>
+
+      <div class="pros-cons">
+        <div class="pro-col">
+          <div class="pc-title">PROS</div>
+          <div class="pc-item">Short-term momentum positive</div>
+          <div class="pc-item">High trading volume</div>
+        </div>
+        <div class="con-col">
+          <div class="pc-title">CONS</div>
+          <div class="pc-item">Volatility elevated vs 30d avg</div>
+          <div class="pc-item">Near resistance level</div>
+        </div>
+      </div>
+
+      <div class="context-note">Price moved 1.5% in last 15 minutes — rapid changes possible</div>
+      <div class="disclaimer">Insights are informational, not recommendations. You decide.</div>
+    </div>
+
+    <button class="btn-place">Place Order</button>
+  </div>
+
+  <!-- SCREEN 2: PORTFOLIO RISK ANALYSIS -->
+  <div class="screen" id="s-portfolio">
+    <div class="port-header">
+      <div class="port-title">Portfolio</div>
+      <div class="port-meta">
+        <div class="meta-item">
+          <div class="meta-label">Total Value</div>
+          <div class="meta-val">₹8.45L</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Day Change</div>
+          <div class="meta-val green">+₹500</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Risk Level</div>
+          <div class="meta-val orange">Moderate</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insights-card">
+      <div class="ai-badge"><span class="ai-dot"></span>AI INSIGHT</div>
+      <div class="insights-title">Portfolio Analysis</div>
+      <div class="insights-sub">AI-powered breakdown of your portfolio risk</div>
+
+      <div class="risk-bar-wrap">
+        <div class="risk-bar-track">
+          <div class="rb-low"></div>
+          <div class="rb-med"></div>
+          <div class="rb-high"></div>
+        </div>
+        <div class="risk-bar-labels">
+          <span class="rbl-low">Low 20%</span>
+          <span class="rbl-med">Medium 50%</span>
+          <span class="rbl-high">High 30%</span>
+        </div>
+      </div>
+
+      <div class="insight-chip chip-red">
+        <div class="chip-icon">⚠</div>
+        <div>
+          <div class="chip-title">High Sector Exposure</div>
+          <div class="chip-text">45% of your portfolio is in Banking — vulnerable to RBI rate decisions</div>
+        </div>
+      </div>
+      <div class="insight-chip chip-blue">
+        <div class="chip-icon">↔</div>
+        <div>
+          <div class="chip-title">Correlation Alert</div>
+          <div class="chip-text">3 stocks move closely together — this increases your concentration risk</div>
+        </div>
+      </div>
+      <div class="insight-chip chip-amber">
+        <div class="chip-icon">↑</div>
+        <div>
+          <div class="chip-title">Volatility Rising</div>
+          <div class="chip-text">Portfolio volatility is higher than last month — risk increased vs last week</div>
+        </div>
+      </div>
+
+      <div class="nudges">
+        <div class="nudge">Consider diversifying across sectors to reduce concentration risk</div>
+        <div class="nudge">Reviewing high-risk positions before market open may be useful</div>
+      </div>
+    </div>
+
+    <div class="holdings-card">
+      <div class="holdings-title">Holdings</div>
+      <div class="holding-row">
+        <div><div class="h-name">TATAMOTORS</div><div class="h-price">₹4,345.00</div></div>
+        <div class="h-right"><div class="h-change" style="color:var(--green-text)">+2.3%</div><span class="h-tag tag-high">High risk</span></div>
+      </div>
+      <div class="holding-row">
+        <div><div class="h-name">INDIPAINTS</div><div class="h-price">₹4,345.00</div></div>
+        <div class="h-right"><div class="h-change" style="color:var(--red)">−1.2%</div><span class="h-tag tag-stable">Stable</span></div>
+      </div>
+      <div class="holding-row">
+        <div><div class="h-name">TECHBANK</div><div class="h-price">₹2,890.00</div></div>
+        <div class="h-right"><div class="h-change" style="color:var(--green-text)">+1.8%</div><span class="h-tag tag-high">High risk</span></div>
+      </div>
+      <div class="holding-row">
+        <div><div class="h-name">PHARMALIFE</div><div class="h-price">₹1,234.00</div></div>
+        <div class="h-right"><div class="h-change" style="color:var(--red)">−0.5%</div><span class="h-tag tag-stable">Stable</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: POST-TRADE LEARNING -->
+  <div class="screen" id="s-posttrade">
+    <div class="trade-summary">
+      <div class="ts-context">TRADE EXECUTED · 3 MIN AGO</div>
+      <div class="ts-title">You bought XYZ at ₹4,345.00</div>
+      <div class="ts-pnl">−₹500</div>
+      <div class="ts-time">Current P&amp;L · Updated live</div>
+      <div class="ts-calm">Markets were volatile today — here's what happened to your trade</div>
+    </div>
+
+    <div class="impact-card">
+      <div class="impact-title">What impacted this trade?</div>
+      <div class="driver">
+        <div class="driver-icon">↓</div>
+        <div>
+          <div class="driver-text">Price dropped 2.1% after entry</div>
+          <div class="driver-sub">Intraday movement exceeded typical range</div>
+        </div>
+      </div>
+      <div class="driver">
+        <div class="driver-icon">📰</div>
+        <div>
+          <div class="driver-text">Negative news sentiment</div>
+          <div class="driver-sub">Sector-level news triggered selling pressure</div>
+        </div>
+      </div>
+      <div class="driver">
+        <div class="driver-icon">↓</div>
+        <div>
+          <div class="driver-text">Sector-wide decline</div>
+          <div class="driver-sub">Auto sector fell ~1.8% today</div>
+        </div>
+      </div>
+      <div class="behavior-note">Trade was executed during a period of elevated volatility — price movements were larger than typical</div>
+    </div>
+
+    <div class="learning-card">
+      <div class="lc-label">Historical Pattern</div>
+      <div class="lc-text">"Similar setups in past showed price drops after earnings announcements — this pattern has repeated in 6 of the last 8 similar setups"</div>
+    </div>
+
+    <div class="timeline-card">
+      <div class="tl-title">Price since your entry</div>
+      <canvas id="tlChart" height="90"></canvas>
+      <div class="tl-labels"><span>Entry ₹4,345</span><span>Now ₹4,240</span></div>
+    </div>
+
+    <div class="reflect-card">
+      <div class="reflect-title">What would you like to explore?</div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"><svg class="check-mark" viewBox="0 0 10 8"><polyline points="1,4 4,7 9,1"/></svg></div>
+        <span class="check-label">Understand my risk exposure</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"><svg class="check-mark" viewBox="0 0 10 8"><polyline points="1,4 4,7 9,1"/></svg></div>
+        <span class="check-label">See similar historical trades</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"><svg class="check-mark" viewBox="0 0 10 8"><polyline points="1,4 4,7 9,1"/></svg></div>
+        <span class="check-label">Learn about stop-loss strategies</span>
+      </div>
+      <div class="cta-row">
+        <button class="btn-primary-sm">Explore Similar Trades</button>
+        <button class="btn-secondary-sm">Back to Portfolio</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span>5paisa AI Suggestive Intelligence</span> · Aayush Chhalotre · March 2026
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'posttrade') drawChart();
+}
+let qty = 1;
+function changeQty(d) {
+  qty = Math.max(1, qty + d);
+  document.getElementById('qty').textContent = qty;
+  document.getElementById('best').textContent = '+₹' + (1200 * qty).toLocaleString('en-IN');
+  document.getElementById('worst').textContent = '−₹' + (800 * qty).toLocaleString('en-IN');
+  document.getElementById('likely').textContent = '−₹' + (200 * qty).toLocaleString('en-IN') + ' to +₹' + (400 * qty).toLocaleString('en-IN');
+}
+function toggleCheck(el) {
+  el.classList.toggle('selected');
+}
+let chartDrawn = false;
+function drawChart() {
+  if (chartDrawn) return;
+  chartDrawn = true;
+  const ctx = document.getElementById('tlChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['0m', '1m', '2m', '3m'],
+      datasets: [{
+        data: [4345, 4310, 4270, 4240],
+        borderColor: '#E24B4A',
+        backgroundColor: 'rgba(226,75,74,0.06)',
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: '#E24B4A',
+        fill: true,
+        tension: 0.3
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: ctx => '₹' + ctx.raw.toLocaleString('en-IN') }
+      }},
+      scales: {
+        y: { grid: { color: '#F0F0F5' }, ticks: { font: { size: 10 }, callback: v => '₹' + v } },
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>
