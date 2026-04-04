@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>5paisa — AI Suggestive Intelligence Prototype</title>
+<title>Retail Investing Platform â€” AI Suggestive Intelligence Prototype</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -33,7 +33,7 @@
   .screen.active{display:block}
   @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
-  /* ── SCREEN 1: TRADE ── */
+  /* â”€â”€ SCREEN 1: TRADE â”€â”€ */
   .stock-header{background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid var(--border)}
   .stock-name{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
   .stock-price{font-size:28px;font-weight:600;color:var(--text);margin:2px 0;font-family:'DM Mono',monospace}
@@ -100,7 +100,7 @@
   .btn-place{width:100%;padding:14px;background:var(--pink);color:#fff;border:none;border-radius:12px;font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;margin-top:10px;transition:opacity .15s}
   .btn-place:hover{opacity:.9}
 
-  /* ── SCREEN 2: PORTFOLIO ── */
+  /* â”€â”€ SCREEN 2: PORTFOLIO â”€â”€ */
   .port-header{background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid var(--border)}
   .port-title{font-size:18px;font-weight:700;margin-bottom:12px}
   .port-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
@@ -138,7 +138,7 @@
 
   .nudges{padding:10px 12px;background:var(--bg);border-radius:10px;margin-bottom:4px}
   .nudge{font-size:11px;color:var(--muted);font-style:italic;padding:3px 0;padding-left:12px;position:relative}
-  .nudge::before{content:'→';position:absolute;left:0;color:var(--pink);font-style:normal;font-weight:600}
+  .nudge::before{content:'â†’';position:absolute;left:0;color:var(--pink);font-style:normal;font-weight:600}
 
   .holdings-card{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--border)}
   .holdings-title{font-size:15px;font-weight:700;margin-bottom:12px}
@@ -153,7 +153,7 @@
   .tag-stable{background:var(--green-light);color:var(--green-text)}
   .tag-watch{background:var(--amber-light);color:var(--amber)}
 
-  /* ── SCREEN 3: POST-TRADE ── */
+  /* â”€â”€ SCREEN 3: POST-TRADE â”€â”€ */
   .trade-summary{background:var(--dark);border-radius:14px;padding:16px;margin-bottom:10px;position:relative;overflow:hidden}
   .trade-summary::after{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;background:rgba(226,75,74,.15)}
   .ts-context{font-size:11px;color:#888;font-weight:500;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
@@ -199,8 +199,8 @@
 <body>
 
 <div class="page-header">
-  <h1><span class="brand">5paisa</span> — AI Suggestive Intelligence</h1>
-  <p>AI Product Concept · Interactive Prototype · Aayush Chhalotre</p>
+  <h1><span class="brand">Retail Investing Platform</span> â€” AI Suggestive Intelligence</h1>
+  <p>AI Product Concept Â· Interactive Prototype Â· Aayush Chhalotre</p>
 </div>
 
 <div class="shell">
@@ -213,9 +213,9 @@
   <!-- SCREEN 1: TRADE DECISION CARD -->
   <div class="screen active" id="s-trade">
     <div class="stock-header">
-      <div class="stock-name">TATA MOTORS · NSE</div>
-      <div class="stock-price">₹4,345.00</div>
-      <span class="price-change">+₹100.00 (+0.23%)</span>
+      <div class="stock-name">TATA MOTORS Â· NSE</div>
+      <div class="stock-price">â‚¹4,345.00</div>
+      <span class="price-change">+â‚¹100.00 (+0.23%)</span>
       <div class="toggle-row">
         <button class="btn-buy">BUY</button>
         <button class="btn-sell">SELL</button>
@@ -225,7 +225,7 @@
     <div class="qty-row">
       <span class="qty-label">Quantity</span>
       <div class="qty-ctrl">
-        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <button class="qty-btn" onclick="changeQty(-1)">âˆ’</button>
         <span class="qty-val" id="qty">1</span>
         <button class="qty-btn" onclick="changeQty(1)">+</button>
       </div>
@@ -238,15 +238,15 @@
       <div class="outcome-grid">
         <div class="outcome-item best">
           <div class="outcome-label">Best case</div>
-          <div class="outcome-val" id="best">+₹1,200</div>
+          <div class="outcome-val" id="best">+â‚¹1,200</div>
         </div>
         <div class="outcome-item worst">
           <div class="outcome-label">Worst case</div>
-          <div class="outcome-val" id="worst">−₹800</div>
+          <div class="outcome-val" id="worst">âˆ’â‚¹800</div>
         </div>
         <div class="outcome-item likely">
           <div class="outcome-label">Likely range</div>
-          <div class="outcome-val" style="font-size:12px" id="likely">−₹200 to +₹400</div>
+          <div class="outcome-val" style="font-size:12px" id="likely">âˆ’â‚¹200 to +â‚¹400</div>
         </div>
       </div>
 
@@ -257,13 +257,13 @@
         <div class="range-marker"></div>
       </div>
       <div class="range-labels">
-        <span>−₹800</span><span>Likely</span><span>+₹1,200</span>
+        <span>âˆ’â‚¹800</span><span>Likely</span><span>+â‚¹1,200</span>
       </div>
 
       <div class="risk-row">
         <div class="risk-item">
           <div class="risk-label">Volatility</div>
-          <div class="risk-val high">High ↑</div>
+          <div class="risk-val high">High â†‘</div>
         </div>
         <div class="risk-item">
           <div class="risk-label">Price today</div>
@@ -288,7 +288,7 @@
         </div>
       </div>
 
-      <div class="context-note">Price moved 1.5% in last 15 minutes — rapid changes possible</div>
+      <div class="context-note">Price moved 1.5% in last 15 minutes â€” rapid changes possible</div>
       <div class="disclaimer">Insights are informational, not recommendations. You decide.</div>
     </div>
 
@@ -302,11 +302,11 @@
       <div class="port-meta">
         <div class="meta-item">
           <div class="meta-label">Total Value</div>
-          <div class="meta-val">₹8.45L</div>
+          <div class="meta-val">â‚¹8.45L</div>
         </div>
         <div class="meta-item">
           <div class="meta-label">Day Change</div>
-          <div class="meta-val green">+₹500</div>
+          <div class="meta-val green">+â‚¹500</div>
         </div>
         <div class="meta-item">
           <div class="meta-label">Risk Level</div>
@@ -334,24 +334,24 @@
       </div>
 
       <div class="insight-chip chip-red">
-        <div class="chip-icon">⚠</div>
+        <div class="chip-icon">âš </div>
         <div>
           <div class="chip-title">High Sector Exposure</div>
-          <div class="chip-text">45% of your portfolio is in Banking — vulnerable to RBI rate decisions</div>
+          <div class="chip-text">45% of your portfolio is in Banking â€” vulnerable to RBI rate decisions</div>
         </div>
       </div>
       <div class="insight-chip chip-blue">
-        <div class="chip-icon">↔</div>
+        <div class="chip-icon">â†”</div>
         <div>
           <div class="chip-title">Correlation Alert</div>
-          <div class="chip-text">3 stocks move closely together — this increases your concentration risk</div>
+          <div class="chip-text">3 stocks move closely together â€” this increases your concentration risk</div>
         </div>
       </div>
       <div class="insight-chip chip-amber">
-        <div class="chip-icon">↑</div>
+        <div class="chip-icon">â†‘</div>
         <div>
           <div class="chip-title">Volatility Rising</div>
-          <div class="chip-text">Portfolio volatility is higher than last month — risk increased vs last week</div>
+          <div class="chip-text">Portfolio volatility is higher than last month â€” risk increased vs last week</div>
         </div>
       </div>
 
@@ -364,20 +364,20 @@
     <div class="holdings-card">
       <div class="holdings-title">Holdings</div>
       <div class="holding-row">
-        <div><div class="h-name">TATAMOTORS</div><div class="h-price">₹4,345.00</div></div>
+        <div><div class="h-name">TATAMOTORS</div><div class="h-price">â‚¹4,345.00</div></div>
         <div class="h-right"><div class="h-change" style="color:var(--green-text)">+2.3%</div><span class="h-tag tag-high">High risk</span></div>
       </div>
       <div class="holding-row">
-        <div><div class="h-name">INDIPAINTS</div><div class="h-price">₹4,345.00</div></div>
-        <div class="h-right"><div class="h-change" style="color:var(--red)">−1.2%</div><span class="h-tag tag-stable">Stable</span></div>
+        <div><div class="h-name">INDIPAINTS</div><div class="h-price">â‚¹4,345.00</div></div>
+        <div class="h-right"><div class="h-change" style="color:var(--red)">âˆ’1.2%</div><span class="h-tag tag-stable">Stable</span></div>
       </div>
       <div class="holding-row">
-        <div><div class="h-name">TECHBANK</div><div class="h-price">₹2,890.00</div></div>
+        <div><div class="h-name">TECHBANK</div><div class="h-price">â‚¹2,890.00</div></div>
         <div class="h-right"><div class="h-change" style="color:var(--green-text)">+1.8%</div><span class="h-tag tag-high">High risk</span></div>
       </div>
       <div class="holding-row">
-        <div><div class="h-name">PHARMALIFE</div><div class="h-price">₹1,234.00</div></div>
-        <div class="h-right"><div class="h-change" style="color:var(--red)">−0.5%</div><span class="h-tag tag-stable">Stable</span></div>
+        <div><div class="h-name">PHARMALIFE</div><div class="h-price">â‚¹1,234.00</div></div>
+        <div class="h-right"><div class="h-change" style="color:var(--red)">âˆ’0.5%</div><span class="h-tag tag-stable">Stable</span></div>
       </div>
     </div>
   </div>
@@ -385,48 +385,48 @@
   <!-- SCREEN 3: POST-TRADE LEARNING -->
   <div class="screen" id="s-posttrade">
     <div class="trade-summary">
-      <div class="ts-context">TRADE EXECUTED · 3 MIN AGO</div>
-      <div class="ts-title">You bought XYZ at ₹4,345.00</div>
-      <div class="ts-pnl">−₹500</div>
-      <div class="ts-time">Current P&amp;L · Updated live</div>
-      <div class="ts-calm">Markets were volatile today — here's what happened to your trade</div>
+      <div class="ts-context">TRADE EXECUTED Â· 3 MIN AGO</div>
+      <div class="ts-title">You bought XYZ at â‚¹4,345.00</div>
+      <div class="ts-pnl">âˆ’â‚¹500</div>
+      <div class="ts-time">Current P&amp;L Â· Updated live</div>
+      <div class="ts-calm">Markets were volatile today â€” here's what happened to your trade</div>
     </div>
 
     <div class="impact-card">
       <div class="impact-title">What impacted this trade?</div>
       <div class="driver">
-        <div class="driver-icon">↓</div>
+        <div class="driver-icon">â†“</div>
         <div>
           <div class="driver-text">Price dropped 2.1% after entry</div>
           <div class="driver-sub">Intraday movement exceeded typical range</div>
         </div>
       </div>
       <div class="driver">
-        <div class="driver-icon">📰</div>
+        <div class="driver-icon">ðŸ“°</div>
         <div>
           <div class="driver-text">Negative news sentiment</div>
           <div class="driver-sub">Sector-level news triggered selling pressure</div>
         </div>
       </div>
       <div class="driver">
-        <div class="driver-icon">↓</div>
+        <div class="driver-icon">â†“</div>
         <div>
           <div class="driver-text">Sector-wide decline</div>
           <div class="driver-sub">Auto sector fell ~1.8% today</div>
         </div>
       </div>
-      <div class="behavior-note">Trade was executed during a period of elevated volatility — price movements were larger than typical</div>
+      <div class="behavior-note">Trade was executed during a period of elevated volatility â€” price movements were larger than typical</div>
     </div>
 
     <div class="learning-card">
       <div class="lc-label">Historical Pattern</div>
-      <div class="lc-text">"Similar setups in past showed price drops after earnings announcements — this pattern has repeated in 6 of the last 8 similar setups"</div>
+      <div class="lc-text">"Similar setups in past showed price drops after earnings announcements â€” this pattern has repeated in 6 of the last 8 similar setups"</div>
     </div>
 
     <div class="timeline-card">
       <div class="tl-title">Price since your entry</div>
       <canvas id="tlChart" height="90"></canvas>
-      <div class="tl-labels"><span>Entry ₹4,345</span><span>Now ₹4,240</span></div>
+      <div class="tl-labels"><span>Entry â‚¹4,345</span><span>Now â‚¹4,240</span></div>
     </div>
 
     <div class="reflect-card">
@@ -452,7 +452,7 @@
 </div>
 
 <div class="footer">
-  <span>5paisa AI Suggestive Intelligence</span> · Aayush Chhalotre · March 2026
+  <span>AI Suggestive Intelligence</span> Â· Aayush Chhalotre Â· March 2026
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
@@ -468,9 +468,9 @@ let qty = 1;
 function changeQty(d) {
   qty = Math.max(1, qty + d);
   document.getElementById('qty').textContent = qty;
-  document.getElementById('best').textContent = '+₹' + (1200 * qty).toLocaleString('en-IN');
-  document.getElementById('worst').textContent = '−₹' + (800 * qty).toLocaleString('en-IN');
-  document.getElementById('likely').textContent = '−₹' + (200 * qty).toLocaleString('en-IN') + ' to +₹' + (400 * qty).toLocaleString('en-IN');
+  document.getElementById('best').textContent = '+â‚¹' + (1200 * qty).toLocaleString('en-IN');
+  document.getElementById('worst').textContent = 'âˆ’â‚¹' + (800 * qty).toLocaleString('en-IN');
+  document.getElementById('likely').textContent = 'âˆ’â‚¹' + (200 * qty).toLocaleString('en-IN') + ' to +â‚¹' + (400 * qty).toLocaleString('en-IN');
 }
 function toggleCheck(el) {
   el.classList.toggle('selected');
@@ -498,10 +498,10 @@ function drawChart() {
     options: {
       responsive: true,
       plugins: { legend: { display: false }, tooltip: {
-        callbacks: { label: ctx => '₹' + ctx.raw.toLocaleString('en-IN') }
+        callbacks: { label: ctx => 'â‚¹' + ctx.raw.toLocaleString('en-IN') }
       }},
       scales: {
-        y: { grid: { color: '#F0F0F5' }, ticks: { font: { size: 10 }, callback: v => '₹' + v } },
+        y: { grid: { color: '#F0F0F5' }, ticks: { font: { size: 10 }, callback: v => 'â‚¹' + v } },
         x: { grid: { display: false }, ticks: { font: { size: 10 } } }
       }
     }
@@ -510,3 +510,4 @@ function drawChart() {
 </script>
 </body>
 </html>
+
