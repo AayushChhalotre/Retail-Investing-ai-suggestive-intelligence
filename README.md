@@ -6,7 +6,7 @@ This concept explores how a trading platform can move beyond simple order execut
 
 ## Live Prototype
 
-[View Live Demo]([https://aayushchhalotre.github.io/ai-suggestive-intelligence/])
+[View Live Demo]((https://aayushchhalotre.github.io/ai-suggestive-intelligence/))
 
 ## Problem
 
