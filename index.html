@@ -70,7 +70,7 @@
   .ai-badge{display:inline-flex;align-items:center;gap:5px;background:var(--pink-light);color:var(--pink-text);font-size:11px;font-weight:600;padding:4px 9px;border-radius:20px;margin-bottom:12px}
   .ai-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:14px}
 
-  .outcome-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+  .outcome-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
   .outcome-item{text-align:center;padding:10px 6px;border-radius:10px}
   .outcome-item.best{background:var(--green-light)}
   .outcome-item.worst{background:var(--red-light)}
@@ -215,6 +215,45 @@
   .icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .chip-red .chip-icon{color:var(--red-text)}
 
+  /* Numbers and labels never wrap onto a second line */
+  .stock-price,.price-change,.outcome-val,.range-labels span,.risk-val,.risk-label,.meta-label,.meta-val,.h-price,.h-change,.h-tag,.ts-pnl,.tl-labels span,.risk-bar-labels span{white-space:nowrap}
+  .outcome-item.likely{grid-column:1 / -1}
+
+  /* Subtle feedback for controls that now respond */
+  .btn-buy,.btn-sell,.btn-place,.btn-primary-sm,.btn-secondary-sm,.qty-btn{transition:transform .12s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease,color .15s ease}
+  .btn-buy:active,.btn-sell:active,.btn-place:active,.btn-primary-sm:active,.btn-secondary-sm:active,.qty-btn:active{transform:scale(.97)}
+  .btn-buy.selected{box-shadow:0 0 0 3px var(--green-light),0 0 0 5px var(--green-strong)}
+  .btn-sell.selected{background:var(--red-text);border-color:var(--red-text);color:var(--on-accent)}
+  .status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px;text-align:center;line-height:1.4;opacity:0;transition:opacity .2s ease}
+  .status.show{opacity:1}
+  .status-link{display:block;margin:8px auto 0;background:var(--card);border:1px solid var(--pink-mid);color:var(--pink-text);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer}
+  .status-link[hidden]{display:none}
+
+  /* Design notes: toggle, pins and drawer */
+  .notes-toggle{margin-top:12px;padding:7px 14px;border:1px solid var(--border);background:var(--card);border-radius:999px;font-size:12px;font-weight:600;color:var(--text);cursor:pointer}
+  .notes-toggle[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--card)}
+  .notes-layer{position:absolute;left:0;top:0;width:0;height:0}
+  .pin{position:absolute;z-index:30;width:22px;height:22px;border-radius:50%;border:none;background:var(--pink-text);color:var(--on-accent);font-size:11px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 2px var(--bg)}
+  .pin.hl{outline:2px solid var(--text);outline-offset:2px}
+  .notes-drawer{position:fixed;top:24px;right:24px;width:320px;max-height:calc(100vh - 48px);overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 8px 30px var(--shadow);z-index:40}
+  .notes-drawer[hidden]{display:none}
+  .nd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .nd-kicker{font-size:11px;color:var(--muted);font-weight:600}
+  .nd-screen{font-size:15px;font-weight:700}
+  .nd-close{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer}
+  .nd-list{list-style:none;padding:0}
+  .nd-item{padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px}
+  .nd-item.hl{border-color:var(--pink);background:var(--pink-light)}
+  .nd-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:6px}
+  .nd-num{width:20px;height:20px;border-radius:50%;background:var(--pink-text);color:var(--on-accent);font-size:11px;display:grid;place-items:center;flex-shrink:0}
+  .nd-item dl{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:12px}
+  .nd-item dt{color:var(--muted);font-weight:600}
+  .nd-item dd{color:var(--text);margin:0}
+  .nd-foot{font-size:11px;color:var(--muted);font-style:italic;margin-top:6px}
+  @media (max-width:1099px){
+    .notes-drawer{top:auto;right:0;left:0;bottom:0;width:auto;max-height:50vh;border-radius:16px 16px 0 0}
+  }
+
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
   }
@@ -225,6 +264,7 @@
 <div class="page-header">
   <h1><span class="brand">Retail Investing Platform</span>: AI Suggestive Intelligence</h1>
   <p>An interactive AI product concept by Aayush Chhalotre.</p>
+  <button type="button" class="notes-toggle" id="notes-toggle" aria-pressed="false" onclick="setNotes(!notesOn)">Design notes</button>
 </div>
 
 <div class="shell">
@@ -242,9 +282,10 @@
       <div class="stock-price">₹4,345.00</div>
       <span class="price-change">+₹97.70 (+2.30%)</span>
       <div class="toggle-row">
-        <button type="button" class="btn-buy">BUY</button>
-        <button type="button" class="btn-sell">SELL</button>
+        <button type="button" class="btn-buy" aria-pressed="false" onclick="pickSide('buy')">BUY</button>
+        <button type="button" class="btn-sell" aria-pressed="false" onclick="pickSide('sell')">SELL</button>
       </div>
+      <p class="status" id="side-status" role="status"></p>
     </div>
 
     <div class="qty-row">
@@ -271,7 +312,7 @@
         </div>
         <div class="outcome-item likely">
           <div class="outcome-label">Likely range</div>
-          <div class="outcome-val" style="font-size:12px" id="likely">−₹200 to +₹400</div>
+          <div class="outcome-val" id="likely">−₹200 to +₹400</div>
         </div>
       </div>
 
@@ -317,7 +358,9 @@
       <div class="disclaimer">Insights are informational, not recommendations. You decide.</div>
     </div>
 
-    <button type="button" class="btn-place">Place Order</button>
+    <button type="button" class="btn-place" onclick="placeOrder()">Place Order</button>
+    <p class="status" id="place-status" role="status"></p>
+    <button type="button" class="status-link" id="place-view" hidden onclick="show('posttrade', document.querySelectorAll('.nav-btn')[2])">See what happens after a trade</button>
   </div>
 
   <!-- SCREEN 2: PORTFOLIO RISK ANALYSIS -->
@@ -469,12 +512,23 @@
         <span class="check-label">Learn about stop-loss strategies</span>
       </button>
       <div class="cta-row">
-        <button type="button" class="btn-primary-sm">Explore Similar Trades</button>
-        <button type="button" class="btn-secondary-sm">Back to Portfolio</button>
+        <button type="button" class="btn-primary-sm" onclick="exploreTrades()">Explore Similar Trades</button>
+        <button type="button" class="btn-secondary-sm" onclick="show('portfolio', document.querySelectorAll('.nav-btn')[1])">Back to Portfolio</button>
       </div>
+      <p class="status" id="explore-status" role="status"></p>
     </div>
   </div>
 </div>
+
+<aside class="notes-drawer" id="notes-drawer" aria-label="Design notes" hidden>
+  <div class="nd-head">
+    <div><div class="nd-kicker">Design notes</div><div class="nd-screen" id="nd-screen">Trade Card</div></div>
+    <button type="button" class="nd-close" onclick="setNotes(false)">Close</button>
+  </div>
+  <ol class="nd-list" id="nd-list"></ol>
+  <p class="nd-foot">Sample prototype. Metrics are proposals: no baselines or targets yet.</p>
+</aside>
+<div class="notes-layer" id="notes-layer"></div>
 
 <div class="footer">
   <span>AI Suggestive Intelligence</span>, a concept by Aayush Chhalotre, March 2026
@@ -482,7 +536,9 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
 <script>
+let currentScreen = 'trade';
 function show(id, btn) {
+  currentScreen = id;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('s-' + id).classList.add('active');
@@ -491,6 +547,8 @@ function show(id, btn) {
   btn.setAttribute('aria-pressed', 'true');
   if (id === 'posttrade') drawChart();
   if (window.posthog) posthog.capture('screen_viewed', { screen: id });
+  renderDrawer();
+  setTimeout(placePins, 280);
 }
 let qty = 1;
 function changeQty(d) {
@@ -505,6 +563,108 @@ function toggleCheck(el) {
   el.setAttribute('aria-pressed', el.classList.contains('selected') ? 'true' : 'false');
   if (window.posthog) posthog.capture('suggestion_toggled', { selected: el.classList.contains('selected') });
 }
+/* ── Design notes ── */
+const SCREEN_NAMES = { trade: 'Trade Card', portfolio: 'Portfolio AI', posttrade: 'Post-Trade' };
+const NOTES = {
+  trade: [
+    { n: 1, sel: '.stock-header', t: 'Price and BUY / SELL', why: 'Start from the decision, not a chart. BUY and SELL show which side is picked. Nothing is sent.', p: 'Trade completion rate (orders placed ÷ order-screen sessions)', g: 'Trades reversed within 24h must not rise', gm: 'Reversal rate from trade history', s: 'Built: selection only, no order' },
+    { n: 2, sel: '.qty-row', t: 'Quantity', why: 'Loss grows with size. The card updates live so the user sees it.', p: 'Quantity changes per session', g: 'Median order size must not rise after the card', gm: 'Median order value vs. pre-launch baseline', s: 'Built' },
+    { n: 3, sel: '.outcome-grid', t: 'Best, worst and likely outcomes', why: 'Show the downside before the order. This answers the "guessing" feeling in the brief.', p: 'Trade completion rate', g: 'Users must not trust invented numbers', gm: 'Loss figure read correctly (real users only; Uxia results are simulated)', s: 'Illustrative: fixed per share (predicted issue P1)' },
+    { n: 4, sel: '.pros-cons', t: 'Pros and cons', why: 'A balanced read, so the card does not push one side.', p: 'Card read rate (order screens where the card is opened)', g: 'Time on the order screen must not rise (no paralysis)', gm: 'Time from order screen to placement', s: 'Built' },
+    { n: 5, sel: '.disclaimer', t: '"Informational, not advice" line', why: 'Guardrail: stop the card reading as a buy or sell call.', p: 'None (this is a guardrail)', g: 'The card never reads as advice', gm: 'Copy audit: 0 buy/sell direction phrases. Tester "felt like advice" count, threshold 1', s: 'Built, but far from the numbers (P4)' },
+    { n: 6, sel: '.btn-place', t: 'Place Order', why: 'The decision point. In the prototype it confirms that no order was placed.', p: 'Trade completion rate', g: 'No accidental orders', gm: 'Not measurable in the prototype', s: 'Confirmation only, links to post-trade' }
+  ],
+  portfolio: [
+    { n: 7, sel: '.port-header', t: 'Portfolio summary', why: 'Total value, day change and risk level at a glance.', p: 'D7 return rate (roadmap phase 2)', g: 'The summary must not push selling', gm: 'Sells in the 7 days after a view, vs. a control group', s: 'Static sample data' },
+    { n: 8, sel: '.insights-card', t: 'Risk analysis and nudges', why: 'Make concentration visible. Nudges suggest, they do not place orders.', p: 'D7 return rate', g: 'No forced or panic sells', gm: 'Sell rate on nudged holdings vs. a control group', s: 'Static sample data' },
+    { n: 9, sel: '.holdings-card', t: 'Holdings and tags', why: 'Each holding gets a risk tag, with no buy or sell direction.', p: 'Holdings reviewed per session', g: 'Tags must not read as sell calls', gm: 'Copy audit plus tester "felt like advice" count', s: 'Static. Rows are not clickable' }
+  ],
+  posttrade: [
+    { n: 10, sel: '.trade-summary', t: 'Trade summary', why: 'State the facts first, and calmly. The loss is labelled as sample, not live.', p: 'Post-trade screen return rate', g: 'Panic sells must not rise', gm: 'Sells within 1 hour of a loss-making post-trade view (definition to agree)', s: 'Static sample data' },
+    { n: 11, sel: '.impact-card', t: 'What impacted this trade', why: 'Explain the move so the user can learn from it. This is the feedback loop.', p: 'Post-trade screen return rate', g: 'Explanations must not sound certain', gm: 'Testers who name a driver (pass on T3)', s: 'Static drivers, not calculated' },
+    { n: 12, sel: '.learning-card', t: 'Historical pattern', why: 'Precedent for context, not a prediction.', p: 'Learning engagement (return visits)', g: 'Must not read as a prediction', gm: 'Share of users or testers citing it as a reason to act (D2)', s: 'Copy at risk (P3)' },
+    { n: 13, sel: '.timeline-card', t: 'Price since entry', why: 'Show the path, not only the total.', p: 'Panic-sell rate (down)', g: 'No dramatic scales', gm: 'Not measurable in the prototype', s: 'Sample chart' },
+    { n: 14, sel: '.reflect-card', t: 'Explore and reflect', why: 'Turn a trade into learning. The checkboxes work. The explore link is not built yet.', p: 'Share of users completing a reflection', g: 'Self-report bias is noted', gm: 'Self-reported confidence survey (method not defined)', s: 'Checkboxes built, explore not built' }
+  ]
+};
+
+let notesOn = false;
+function setNotes(on) {
+  notesOn = on;
+  const t = document.getElementById('notes-toggle');
+  t.setAttribute('aria-pressed', on ? 'true' : 'false');
+  t.textContent = on ? 'Hide design notes' : 'Design notes';
+  document.getElementById('notes-drawer').hidden = !on;
+  renderDrawer();
+  placePins();
+}
+function renderDrawer() {
+  document.getElementById('nd-screen').textContent = SCREEN_NAMES[currentScreen];
+  const list = document.getElementById('nd-list');
+  list.innerHTML = (NOTES[currentScreen] || []).map(x =>
+    '<li class="nd-item" data-n="' + x.n + '">' +
+      '<div class="nd-title"><span class="nd-num" aria-hidden="true">' + x.n + '</span>' + x.t + '</div>' +
+      '<dl><dt>Why</dt><dd>' + x.why + '</dd>' +
+      '<dt>Primary</dt><dd>' + x.p + '</dd>' +
+      '<dt>Guardrail</dt><dd>' + x.g + '</dd>' +
+      '<dt>Measure</dt><dd>' + x.gm + '</dd>' +
+      '<dt>Status</dt><dd>' + x.s + '</dd></dl>' +
+    '</li>').join('');
+}
+function placePins() {
+  const layer = document.getElementById('notes-layer');
+  layer.innerHTML = '';
+  if (!notesOn) return;
+  (NOTES[currentScreen] || []).forEach(x => {
+    const el = document.querySelector('#s-' + currentScreen + ' ' + x.sel);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pin';
+    b.textContent = x.n;
+    b.setAttribute('aria-label', 'Design note ' + x.n + ': ' + x.t);
+    b.style.left = (r.right + window.scrollX - 10) + 'px';
+    b.style.top = (r.top + window.scrollY - 10) + 'px';
+    b.addEventListener('click', () => highlightNote(x.n));
+    layer.appendChild(b);
+  });
+}
+function highlightNote(n) {
+  document.querySelectorAll('.pin').forEach(p => p.classList.toggle('hl', Number(p.textContent) === n));
+  document.querySelectorAll('.nd-item').forEach(li => {
+    const on = Number(li.dataset.n) === n;
+    li.classList.toggle('hl', on);
+    if (on) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+}
+window.addEventListener('resize', () => requestAnimationFrame(placePins));
+window.addEventListener('load', placePins);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && notesOn) setNotes(false); });
+
+/* ── Controls that respond (prototype only, nothing is sent) ── */
+function setStatus(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function pickSide(side) {
+  ['buy', 'sell'].forEach(s => {
+    const b = document.querySelector('.btn-' + s);
+    const on = s === side;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.classList.toggle('selected', on);
+  });
+  setStatus('side-status', side === 'buy' ? 'Buy selected. Prototype only: no order is placed.' : 'Sell selected. Prototype only: no order is placed.');
+}
+function placeOrder() {
+  setStatus('place-status', 'Prototype: no order was placed. Nothing was sent to a broker.');
+  document.getElementById('place-view').hidden = false;
+}
+function exploreTrades() {
+  setStatus('explore-status', 'Similar trades are not built in this prototype yet.');
+}
+
 let chartDrawn = false;
 function drawChart() {
   if (chartDrawn) return;
