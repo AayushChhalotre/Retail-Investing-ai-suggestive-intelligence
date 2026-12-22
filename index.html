@@ -24,7 +24,7 @@
     --amber:#8F5B0E;--amber-bar:#F59E0B;--amber-light:#FAEEDA;
     --blue:#185FA5;--blue-light:#E6F1FB;
     --chip-red:#F7C1C1;--chip-blue:#B5D4F4;--chip-amber:#FAC775;
-    --shadow:rgba(0,0,0,.10);--thumb:#C9C9D9;
+    --shadow:rgba(0,0,0,.10);--thumb:#C9C9D9;--mask-ink:#000;
     --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
   }
   html,body{overflow-x:clip}
@@ -257,7 +257,7 @@
   .nd-count{font-size:11px;color:var(--muted);margin-top:2px}
   .nd-toggle{display:none;background:var(--text);color:var(--card);border:none;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer}
   .nd-body{overflow:auto;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}
-  .nd-body.more{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 36px),transparent)}
+  .nd-body.more{-webkit-mask-image:linear-gradient(to bottom,var(--mask-ink) calc(100% - 36px),transparent);mask-image:linear-gradient(to bottom,var(--mask-ink) calc(100% - 36px),transparent)}
   .nd-why{font-size:13px;line-height:1.45;color:var(--text);margin-bottom:8px}
   .nd-item dl{font-size:11px}
   .nd-item dd{font-size:11px}
