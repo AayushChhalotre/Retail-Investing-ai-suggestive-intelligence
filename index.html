@@ -235,7 +235,7 @@
   .notes-layer{position:absolute;left:0;top:0;width:0;height:0}
   .pin{position:absolute;z-index:30;width:22px;height:22px;border-radius:50%;border:none;background:var(--pink-text);color:var(--on-accent);font-size:11px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 2px var(--bg)}
   .pin.hl{outline:2px solid var(--text);outline-offset:2px}
-  .notes-drawer{position:fixed;top:24px;right:24px;width:320px;max-height:calc(100vh - 48px);overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 8px 30px var(--shadow);z-index:40}
+  .notes-drawer{position:fixed;top:24px;right:24px;width:320px;max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;z-index:40}
   .notes-drawer[hidden]{display:none}
   .nd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
   .nd-kicker{font-size:11px;color:var(--muted);font-weight:600}
@@ -252,6 +252,26 @@
   .nd-foot{font-size:11px;color:var(--muted);font-style:italic;margin-top:6px}
   @media (max-width:1099px){
     .notes-drawer{top:auto;right:0;left:0;bottom:0;width:auto;max-height:50vh;border-radius:16px 16px 0 0}
+  }
+  .nd-actions{display:flex;gap:6px;flex-shrink:0}
+  .nd-count{font-size:11px;color:var(--muted);margin-top:2px}
+  .nd-toggle{display:none;background:var(--text);color:var(--card);border:none;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer}
+  .nd-body{overflow:auto;min-height:0;flex:1;scrollbar-width:none}
+  .nd-body::-webkit-scrollbar{display:none}
+  .nd-why{font-size:13px;line-height:1.45;color:var(--text);margin-bottom:8px}
+  .nd-item dl{font-size:11px}
+  .nd-item dd{font-size:11px}
+  .notes-drawer{scrollbar-width:none}
+  .notes-drawer::-webkit-scrollbar{display:none}
+  html{scrollbar-width:none}
+  html::-webkit-scrollbar{display:none}
+  @media (max-width:1099px){
+    .nd-toggle{display:inline-block}
+    .notes-drawer{max-height:50vh;padding:12px 14px 14px}
+    .notes-drawer[data-state="peek"]{max-height:none}
+    .notes-drawer[data-state="peek"] .nd-body{display:none}
+    body.notes-peek{padding-bottom:96px}
+    body.notes-open{padding-bottom:50vh}
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -520,13 +540,22 @@
   </div>
 </div>
 
-<aside class="notes-drawer" id="notes-drawer" aria-label="Design notes" hidden>
+<aside class="notes-drawer" id="notes-drawer" aria-label="Design notes" data-state="closed" hidden>
   <div class="nd-head">
-    <div><div class="nd-kicker">Design notes</div><div class="nd-screen" id="nd-screen">Trade Card</div></div>
-    <button type="button" class="nd-close" onclick="setNotes(false)">Close</button>
+    <div>
+      <div class="nd-kicker">Design notes</div>
+      <div class="nd-screen" id="nd-screen">Trade Card</div>
+      <div class="nd-count" id="nd-count"></div>
+    </div>
+    <div class="nd-actions">
+      <button type="button" class="nd-toggle" id="nd-toggle" aria-expanded="false" aria-controls="nd-body" onclick="toggleSheet()">Read notes</button>
+      <button type="button" class="nd-close" onclick="setNotes(false)">Close</button>
+    </div>
   </div>
-  <ol class="nd-list" id="nd-list"></ol>
-  <p class="nd-foot">Sample prototype. Metrics are proposals: no baselines or targets yet.</p>
+  <div class="nd-body" id="nd-body" tabindex="0" role="region" aria-label="Notes for this screen">
+    <ol class="nd-list" id="nd-list"></ol>
+    <p class="nd-foot">Sample prototype. Metrics are proposals: no baselines or targets yet.</p>
+  </div>
 </aside>
 <div class="notes-layer" id="notes-layer"></div>
 
@@ -589,23 +618,41 @@ const NOTES = {
 };
 
 let notesOn = false;
+const phoneQuery = window.matchMedia('(max-width: 1099px)');
 function setNotes(on) {
+  const focusWasInNotes = !on && [...document.querySelectorAll('#notes-layer, #notes-drawer')].some(el => el.contains(document.activeElement));
   notesOn = on;
   const t = document.getElementById('notes-toggle');
   t.setAttribute('aria-pressed', on ? 'true' : 'false');
   t.textContent = on ? 'Hide design notes' : 'Design notes';
   document.getElementById('notes-drawer').hidden = !on;
+  setSheet(on ? (phoneQuery.matches ? 'peek' : 'open') : 'closed');
   renderDrawer();
   placePins();
+  if (focusWasInNotes) document.getElementById('notes-toggle').focus();
+}
+function setSheet(state) {
+  const drawer = document.getElementById('notes-drawer');
+  const btn = document.getElementById('nd-toggle');
+  const open = state === 'open';
+  drawer.dataset.state = state;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  btn.textContent = open ? 'Hide notes' : 'Read notes';
+  document.body.classList.toggle('notes-peek', state === 'peek');
+  document.body.classList.toggle('notes-open', open && phoneQuery.matches);
+}
+function toggleSheet() {
+  setSheet(document.getElementById('notes-drawer').dataset.state === 'open' ? 'peek' : 'open');
 }
 function renderDrawer() {
+  const notes = NOTES[currentScreen] || [];
   document.getElementById('nd-screen').textContent = SCREEN_NAMES[currentScreen];
-  const list = document.getElementById('nd-list');
-  list.innerHTML = (NOTES[currentScreen] || []).map(x =>
+  document.getElementById('nd-count').textContent = notes.length + ' notes';
+  document.getElementById('nd-list').innerHTML = notes.map(x =>
     '<li class="nd-item" data-n="' + x.n + '">' +
       '<div class="nd-title"><span class="nd-num" aria-hidden="true">' + x.n + '</span>' + x.t + '</div>' +
-      '<dl><dt>Why</dt><dd>' + x.why + '</dd>' +
-      '<dt>Primary</dt><dd>' + x.p + '</dd>' +
+      '<p class="nd-why">' + x.why + '</p>' +
+      '<dl><dt>Primary</dt><dd>' + x.p + '</dd>' +
       '<dt>Guardrail</dt><dd>' + x.g + '</dd>' +
       '<dt>Measure</dt><dd>' + x.gm + '</dd>' +
       '<dt>Status</dt><dd>' + x.s + '</dd></dl>' +
@@ -626,18 +673,28 @@ function placePins() {
     b.setAttribute('aria-label', 'Design note ' + x.n + ': ' + x.t);
     b.style.left = (r.right + window.scrollX - 10) + 'px';
     b.style.top = (r.top + window.scrollY - 10) + 'px';
-    b.addEventListener('click', () => highlightNote(x.n));
+    b.addEventListener('click', () => onPinClick(x.n));
     layer.appendChild(b);
   });
 }
 function highlightNote(n) {
   document.querySelectorAll('.pin').forEach(p => p.classList.toggle('hl', Number(p.textContent) === n));
+  const body = document.getElementById('nd-body');
   document.querySelectorAll('.nd-item').forEach(li => {
     const on = Number(li.dataset.n) === n;
     li.classList.toggle('hl', on);
-    if (on) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (on) body.scrollTo({ top: li.offsetTop - body.offsetTop - 6, behavior: 'smooth' });
   });
 }
+function onPinClick(n) {
+  if (phoneQuery.matches) {
+    setSheet('open');
+    const pin = [...document.querySelectorAll('.pin')].find(p => Number(p.textContent) === n);
+    if (pin) window.scrollTo({ top: Math.max(0, parseFloat(pin.style.top) - 140), behavior: 'smooth' });
+  }
+  highlightNote(n);
+}
+phoneQuery.addEventListener('change', () => { if (notesOn) setNotes(true); });
 window.addEventListener('resize', () => requestAnimationFrame(placePins));
 window.addEventListener('load', placePins);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && notesOn) setNotes(false); });
