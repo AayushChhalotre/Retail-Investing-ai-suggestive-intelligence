@@ -247,7 +247,7 @@
   .nd-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:6px}
   .nd-num{width:20px;height:20px;border-radius:50%;background:var(--pink-text);color:var(--on-accent);font-size:11px;display:grid;place-items:center;flex-shrink:0}
   .nd-item dl{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:12px}
-  .nd-item dt{color:var(--muted);font-weight:600}
+  .nd-item dt{color:var(--muted);font-weight:500}
   .nd-item dd{color:var(--text);margin:0}
   .nd-foot{font-size:11px;color:var(--muted);font-style:italic;margin-top:6px}
   @media (max-width:1099px){
@@ -255,6 +255,7 @@
   }
   .nd-actions{display:flex;gap:6px;flex-shrink:0}
   .nd-count{font-size:11px;color:var(--muted);margin-top:2px}
+  .nd-sheet-close{display:none}
   .nd-toggle{display:none;background:var(--text);color:var(--card);border:none;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer}
   .nd-body{overflow:auto;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}
   .nd-body.more{-webkit-mask-image:linear-gradient(to bottom,var(--mask-ink) calc(100% - 36px),transparent);mask-image:linear-gradient(to bottom,var(--mask-ink) calc(100% - 36px),transparent)}
@@ -264,6 +265,8 @@
   html{scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}
   @media (max-width:1099px){
     .nd-toggle{display:inline-block}
+    .nd-sheet-close{display:none;width:100%;margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);font-size:13px;font-weight:600;cursor:pointer}
+    .notes-drawer[data-state="open"] .nd-sheet-close{display:block}
     .notes-drawer{max-height:50vh;padding:12px 14px 14px}
     .notes-drawer[data-state="peek"]{max-height:none}
     .notes-drawer[data-state="peek"] .nd-body{display:none}
@@ -553,6 +556,7 @@
     <ol class="nd-list" id="nd-list"></ol>
     <p class="nd-foot">Sample prototype. Metrics are proposals: no baselines or targets yet.</p>
   </div>
+  <button type="button" class="nd-sheet-close" onclick="setNotes(false)">Close notes</button>
 </aside>
 <div class="notes-layer" id="notes-layer"></div>
 
@@ -593,9 +597,9 @@ function toggleCheck(el) {
 const SCREEN_NAMES = { trade: 'Trade Card', portfolio: 'Portfolio AI', posttrade: 'Post-Trade' };
 const NOTES = {
   trade: [
-    { n: 1, sel: '.stock-header', t: 'Price and BUY / SELL', why: 'Start from the decision, not a chart. BUY and SELL show which side is picked. Nothing is sent.', p: 'Trade completion rate (orders placed ÷ order-screen sessions)', g: 'Trades reversed within 24h must not rise', gm: 'Reversal rate from trade history', s: 'Built: selection only, no order' },
+    { n: 1, sel: '.stock-header', t: 'Price and BUY / SELL', why: 'Start from the decision. BUY and SELL show the picked side. Nothing is sent.', p: 'Trade completion rate (orders placed ÷ order-screen sessions)', g: 'Trades reversed within 24h must not rise', gm: 'Reversal rate from trade history', s: 'Built: selection only, no order' },
     { n: 2, sel: '.qty-row', t: 'Quantity', why: 'Loss grows with size. The card updates live so the user sees it.', p: 'Quantity changes per session', g: 'Median order size must not rise after the card', gm: 'Median order value vs. pre-launch baseline', s: 'Built' },
-    { n: 3, sel: '.outcome-grid', t: 'Best, worst and likely outcomes', why: 'Show the downside before the order. This answers the "guessing" feeling in the brief.', p: 'Trade completion rate', g: 'Users must not trust invented numbers', gm: 'Loss figure read correctly (real users only; Uxia results are simulated)', s: 'Illustrative: fixed per share (predicted issue P1)' },
+    { n: 3, sel: '.outcome-grid', t: 'Best, worst and likely outcomes', why: 'Show the downside before ordering. Answers the "guessing" feeling.', p: 'Trade completion rate', g: 'Users must not trust invented numbers', gm: 'Loss figure read correctly (real users only; Uxia results are simulated)', s: 'Illustrative: fixed per share (predicted issue P1)' },
     { n: 4, sel: '.pros-cons', t: 'Pros and cons', why: 'A balanced read, so the card does not push one side.', p: 'Card read rate (order screens where the card is opened)', g: 'Time on the order screen must not rise (no paralysis)', gm: 'Time from order screen to placement', s: 'Built' },
     { n: 5, sel: '.disclaimer', t: '"Informational, not advice" line', why: 'Guardrail: stop the card reading as a buy or sell call.', p: 'None (this is a guardrail)', g: 'The card never reads as advice', gm: 'Copy audit: 0 buy/sell direction phrases. Tester "felt like advice" count, threshold 1', s: 'Built, but far from the numbers (P4)' },
     { n: 6, sel: '.btn-place', t: 'Place Order', why: 'The decision point. In the prototype it confirms that no order was placed.', p: 'Trade completion rate', g: 'No accidental orders', gm: 'Not measurable in the prototype', s: 'Confirmation only, links to post-trade' }
@@ -606,11 +610,11 @@ const NOTES = {
     { n: 9, sel: '.holdings-card', t: 'Holdings and tags', why: 'Each holding gets a risk tag, with no buy or sell direction.', p: 'Holdings reviewed per session', g: 'Tags must not read as sell calls', gm: 'Copy audit plus tester "felt like advice" count', s: 'Static. Rows are not clickable' }
   ],
   posttrade: [
-    { n: 10, sel: '.trade-summary', t: 'Trade summary', why: 'State the facts first, and calmly. The loss is labelled as sample, not live.', p: 'Post-trade screen return rate', g: 'Panic sells must not rise', gm: 'Sells within 1 hour of a loss-making post-trade view (definition to agree)', s: 'Static sample data' },
+    { n: 10, sel: '.trade-summary', t: 'Trade summary', why: 'State the facts first, calmly. The loss is labelled as sample.', p: 'Post-trade screen return rate', g: 'Panic sells must not rise', gm: 'Sells within 1 hour of a loss-making post-trade view (definition to agree)', s: 'Static sample data' },
     { n: 11, sel: '.impact-card', t: 'What impacted this trade', why: 'Explain the move so the user can learn from it. This is the feedback loop.', p: 'Post-trade screen return rate', g: 'Explanations must not sound certain', gm: 'Testers who name a driver (pass on T3)', s: 'Static drivers, not calculated' },
     { n: 12, sel: '.learning-card', t: 'Historical pattern', why: 'Precedent for context, not a prediction.', p: 'Learning engagement (return visits)', g: 'Must not read as a prediction', gm: 'Share of users or testers citing it as a reason to act (D2)', s: 'Copy at risk (P3)' },
     { n: 13, sel: '.timeline-card', t: 'Price since entry', why: 'Show the path, not only the total.', p: 'Panic-sell rate (down)', g: 'No dramatic scales', gm: 'Not measurable in the prototype', s: 'Sample chart' },
-    { n: 14, sel: '.reflect-card', t: 'Explore and reflect', why: 'Turn a trade into learning. The checkboxes work. The explore link is not built yet.', p: 'Share of users completing a reflection', g: 'Self-report bias is noted', gm: 'Self-reported confidence survey (method not defined)', s: 'Checkboxes built, explore not built' }
+    { n: 14, sel: '.reflect-card', t: 'Explore and reflect', why: 'Turn a trade into learning. The checkboxes work; explore is not built.', p: 'Share of users completing a reflection', g: 'Self-report bias is noted', gm: 'Self-reported confidence survey (method not defined)', s: 'Checkboxes built, explore not built' }
   ]
 };
 
